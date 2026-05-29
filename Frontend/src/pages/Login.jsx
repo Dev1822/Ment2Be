@@ -19,6 +19,7 @@ const Login = () => {
   const [registerRole, setRegisterRole] = useState("student");
   const [showLoading, setShowLoading] = useState(false);
   const [isProcessingLogin, setIsProcessingLogin] = useState(false);
+  const [activeView, setActiveView] = useState("options"); // "options" | "email" | "phone" | "register"
 
   useEffect(() => {
     if (error) {
@@ -127,11 +128,19 @@ const Login = () => {
     }
 
     // If came from "Register as Mentor/Student"
-    if (location.pathname === "/register" && location.state?.role) {
+    if (location.pathname === "/register") {
       setIsRegistering(true);
-      setRegisterRole(location.state.role);
+      setActiveView("register");
+      if (location.state?.role) {
+        setRegisterRole(location.state.role);
+      }
+    } else {
+      if (activeView === "register") {
+        setIsRegistering(false);
+        setActiveView("options");
+      }
     }
-  }, [navigate, location, isProcessingLogin]);
+  }, [navigate, location, isProcessingLogin, activeView]);
 
   // --------------------------
   // SIMPLE LOGIN FETCH HANDLER
@@ -256,11 +265,13 @@ const Login = () => {
   const handleNavigateToRegister = (role) => {
     setIsRegistering(true);
     setRegisterRole(role);
+    setActiveView("register");
     window.history.pushState({}, "", "/register");
   };
 
   const handleSwitchToLogin = () => {
     setIsRegistering(false);
+    setActiveView("options");
     window.history.pushState({}, "", "/login");
   };
 
@@ -289,29 +300,62 @@ const Login = () => {
         </div>
       )}
 
-      {/* Back to Landing Page Button */}
+      {/* Navigation Top Bar */}
+      <div className="fixed top-4 left-4 md:top-6 md:left-6 z-50 flex items-center gap-2 md:gap-3">
+        {/* Contextual Back Button */}
+        {activeView !== "options" && (
           <button
-           onClick={() => navigate("/")}
-           className="fixed top-4 left-4 md:top-6 md:left-6 z-50 flex items-center gap-2 bg-black/30 px-3 py-2 rounded-lg text-gray-300 hover:text-white transition-colors"
-         >
-        <svg
-          className="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+            onClick={() => {
+              if (activeView === "register") {
+                handleSwitchToLogin();
+              } else {
+                setActiveView("options");
+              }
+            }}
+            className="flex items-center gap-1.5 bg-black/40 hover:bg-black/60 border border-white/10 px-3 py-2 rounded-lg text-gray-300 hover:text-white transition-all duration-200 backdrop-blur-md text-sm font-medium shadow-lg"
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+            <span>Back</span>
+          </button>
+        )}
+
+        {/* Back to Home Button */}
+        <button
+          onClick={() => navigate("/")}
+          className="flex items-center gap-1.5 bg-black/40 hover:bg-black/60 border border-white/10 px-3 py-2 rounded-lg text-gray-300 hover:text-white transition-all duration-200 backdrop-blur-md text-sm font-medium shadow-lg"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M10 19l-7-7m0 0l7-7m-7 7h18"
-          />
-        </svg>
-        <span className="text-sm font-medium">Back to Home</span>
-      </button>
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+            />
+          </svg>
+          <span className="hidden sm:inline">Back to Home</span>
+          <span className="inline sm:hidden">Home</span>
+        </button>
+      </div>
 
       {/* Left Side - Login/Register Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 lg:p-8 relative z-10">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 pt-20 lg:p-8 relative z-10">
         <div className="w-full max-w-md">
           {isRegistering ? (
             <RegisterForm
@@ -322,6 +366,8 @@ const Login = () => {
             />
           ) : (
             <LoginForm
+              activeView={activeView}
+              setActiveView={setActiveView}
               onSubmit={handleLogin}
               onNavigateToRegister={handleNavigateToRegister}
               onGoogleAuth={handleGoogleAuth}

@@ -47,27 +47,6 @@ const RegisterForm = ({ onSubmit, onSwitchToLogin, role, isLoading }) => {
 
   return (
     <div className="w-full max-w-md mx-auto text-left">
-      {/* Back Button */}
-      <button
-        onClick={onSwitchToLogin}
-        className="flex items-center text-gray-400 hover:text-white mb-6 transition-colors"
-      >
-        <svg
-          className="w-4 h-4 mr-2"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        Back
-      </button>
-
       <h1 className="text-2xl font-bold text-white mb-2">Join as a {role}</h1>
 
       <p className="text-gray-400 mb-6">
